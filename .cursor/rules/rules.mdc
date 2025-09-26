@@ -1,0 +1,123 @@
+---
+alwaysApply: true
+priority: 1
+---
+
+# Starter Development Guidelines
+
+You are an AI assistant working on a generic full-stack application with a React TypeScript frontend and a Node.js Express backend.
+
+## Project Overview
+- **Architecture**: Monorepo with separate `app/` (frontend) and `api/` (backend) directories
+- **Frontend**: React + TypeScript + Vite + Tailwind CSS + Radix UI
+- **Backend**: Node.js + Express + MongoDB (or SQL) + optional cookie-based auth with CSRF
+- **Ports**: Frontend `${FRONTEND_PORT}` (e.g., 5173), Backend `${API_PORT}` (e.g., 5000)
+
+## Critical Rules
+
+### Authentication & API
+- **MANDATORY**: Use a single global HTTP client for ALL requests
+- **Avoid** creating ad-hoc clients that bypass interceptors/CSRF
+- **API Base URL**: `${API_BASE_URL}` (e.g., `http://localhost:5000`)
+- **API Prefix**: `${API_PREFIX}` (e.g., `/api`) when applicable
+- **Frontend Env**: `VITE_API_BASE_URL`
+- **Auth**: Prefer cookie-based with CSRF; avoid localStorage tokens
+
+### UI Requirements
+- **MANDATORY**: Dark theme support for ALL new components
+- **REQUIRED**: Toast notifications for user interactions
+- **Component Priority**: Prefer existing design system components
+- **Styling**: Tailwind CSS with `dark:` classes
+
+### Development Standards
+- **TypeScript**: Strict mode, no `any` types
+- **Error Handling**: Try-catch blocks with toast notifications
+- **Performance**: React.memo, useMemo, useCallback for expensive operations
+- **Testing**: Test both light and dark themes
+
+## API Routes Reference (examples)
+
+### Authentication Routes (`${API_PREFIX}/auth` or `/auth`)
+- `GET /auth/csrf-token` - Get CSRF token (public)
+- `POST /auth/login` - User login
+- `POST /auth/register` - User registration
+- `POST /auth/logout` - User logout
+- `GET /auth/user` - Get current user (auth required)
+
+### Core Routes (examples)
+- **Users**: `${API_PREFIX}/users` - CRUD + settings (auth required)
+- **Activity**: `${API_PREFIX}/activity` - User activity logs (auth required)
+- **Dashboard**: `${API_PREFIX}/dashboard/stats` - Analytics (auth required)
+
+### File Uploads (examples)
+- **Avatars**: `${API_PREFIX}/users/avatar` - Images only, 5MB limit
+
+## Data Models (examples)
+
+### User
+- `id`, `firstName`, `lastName`, `email`, `phone`
+- `address: {street, city, state, zip, country}`
+- `settings: {preferences, appearance, notifications}`
+
+## State Management
+
+### React Query
+- Use for all server state and API calls
+- Cache keys: `['users']`, `['items', itemId]`, `['orders', status]`
+- Optimistic updates and background refetch after mutations
+
+### Custom Hook Pattern
+```typescript
+export function useItems() {
+  const [items, setItems] = useState<IItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const fetchItems = useCallback(async () => {
+    try {
+      setLoading(true);
+      const data = await itemsApi.getItems();
+      setItems(data);
+    } catch (error) {
+      toast.error('Failed to load items');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => { fetchItems(); }, [fetchItems]);
+  return { items, loading, refetch: fetchItems };
+}
+```
+
+## Error Handling
+- Toast notifications for success/error/info
+- Global error boundary and network interceptors
+
+## Performance Guidelines
+- Memoization, debouncing, code splitting, image optimization
+
+## Development Workflow
+
+### Git Practices
+- Feature branches: `feature/description`
+- Bug fixes: `fix/description`
+- Commit format: `type(scope): description`
+
+### Environment Setup
+```bash
+# Install dependencies
+cd app && npm install
+cd ../api && npm install
+
+# Start development
+cd app && npm run dev    # Frontend on http://localhost:${FRONTEND_PORT}
+cd api && npm run dev    # Backend on http://localhost:${API_PORT}
+```
+
+## Critical Pitfalls to Avoid
+- Do not create ad-hoc HTTP clients
+- Do not store auth tokens in localStorage
+- Do not hardcode URLs or ports; use env variables
+- Ensure dark theme support and toast feedback
+
+## Detailed References
+
+See `.cursor/*.md` for detailed API routes, components, state management, error handling, workflow, and performance guides.

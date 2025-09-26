@@ -1,0 +1,9 @@
+{
+  "name": "Update Reference Files",
+  "description": "Scan the codebase and update Cursor reference files with new components, API routes, and other important changes",
+  "command": "node .cursor/scripts/update-references.js",
+  "args": [],
+  "cwd": "${WORKSPACE_ROOT}",
+  "env": {},
+  "output": "terminal"
+}
